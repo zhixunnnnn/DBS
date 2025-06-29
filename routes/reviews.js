@@ -1,8 +1,8 @@
 // See https://expressjs.com/en/guide/routing.html for routing
 
-const express = require('express');
-const reviewsController = require('../controllers/reviewsController');
-const jwtMiddleware = require('../middleware/jwtMiddleware');
+const express = require("express");
+const reviewsController = require("../controllers/reviewsController");
+const jwtMiddleware = require("../middleware/jwtMiddleware");
 
 const router = express.Router();
 
@@ -11,5 +11,10 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
+router.post("/create", reviewsController.createReview);
+router.get("/retrieve/all", reviewsController.retrieveAll);
+router.get("/");
+router.put("/update/:id", reviewsController.updateReview);
+router.delete("/delete/:id", reviewsController.deleteReview);
 
 module.exports = router;

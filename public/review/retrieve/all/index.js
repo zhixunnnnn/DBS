@@ -1,64 +1,74 @@
-
-// you can modify the code
-
 function fetchUserReviews() {
-	const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token");
 
-	return fetch(`/reviews`, {
-		headers: {
-			Authorization: `Bearer ${token}`
-		}
-	})
-		.then(function (response) {
-			return response.json();
-		})
-		.then(function (body) {
+  return fetch(`/reviews/retrieve/all`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (body) {
+      if (body.error) throw new Error(body.error);
 
-			if (body.error) throw new Error(body.error);
-			const reviews = body.reviews;
-			const reviewContainerDiv = document.querySelector('#review-container');
-			
-			reviews.forEach(function (review) {
-				const reviewDiv = document.createElement('div');
-				reviewDiv.classList.add('review-row');
+      const reviews = body.reviews;
+      const reviewContainerDiv = document.querySelector("#review-container");
+      reviewContainerDiv.innerHTML = ""; // Clear any previous content
 
-				let ratingStars = '';
-				for (let i = 0; i < review.rating; i++) {
-					ratingStars += '⭐';
-				}
+      if (reviews.length === 0) {
+        reviewContainerDiv.innerHTML =
+          "<p>You have not submitted any reviews yet.</p>";
+        return;
+      }
 
-				reviewDiv.innerHTML = `
+      reviews.forEach(function (review) {
+        const reviewDiv = document.createElement("div");
+        reviewDiv.classList.add("review-row");
+
+        // Create star rating
+        const ratingStars = "⭐".repeat(review.rating);
+
+        reviewDiv.innerHTML = `
 					<h3>Review ID: ${review.id}</h3>
-					<p>Product Name: ${review.productName}</p>
-					<p>Rating: ${ratingStars}</p>
-					<p>Review Text: ${review.reviewText}</p>
-					<p>Last Updated: ${review.lastUpdatedDate ? new Date(review.lastUpdatedDate).toLocaleString()  : ""}</p>
+					<p><strong>Product ID:</strong> ${review.productId}</p>
+					<p><strong>Rating:</strong> ${ratingStars}</p>
+					<p><strong>Review Text:</strong> ${review.reviewText}</p>
+					<p><strong>Last Updated:</strong> ${
+            review.updatedAt
+              ? new Date(review.updatedAt).toLocaleString()
+              : "N/A"
+          }</p>
 					<button class="update-button">Update</button>
 					<button class="delete-button">Delete</button>
 				`;
 
-				reviewDiv.querySelector('.update-button').addEventListener('click', function() {
-					localStorage.setItem("reviewId", review.id);
-					window.location.href = `/review/update`;
-				});
+        // Store review ID and redirect on button click
+        reviewDiv
+          .querySelector(".update-button")
+          .addEventListener("click", function () {
+            localStorage.setItem("reviewId", review.id);
+            window.location.href = `/review/update`;
+          });
 
-				reviewDiv.querySelector('.delete-button').addEventListener('click', function() {
-					localStorage.setItem("reviewId", review.id);
-					window.location.href = `/review/delete`;
-				});
+        reviewDiv
+          .querySelector(".delete-button")
+          .addEventListener("click", function () {
+            localStorage.setItem("reviewId", review.id);
+            window.location.href = `/review/delete`;
+          });
 
-				reviewContainerDiv.appendChild(reviewDiv);
-			});
-		})
-		.catch(function (error) {
-			console.error(error);
-		});
+        reviewContainerDiv.appendChild(reviewDiv);
+      });
+    })
+    .catch(function (error) {
+      console.error("Failed to fetch reviews:", error);
+      const reviewContainerDiv = document.querySelector("#review-container");
+      reviewContainerDiv.innerHTML =
+        "<p>Error loading reviews. Please try again later.</p>";
+    });
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-	fetchUserReviews()
-		.catch(function (error) {
-			// Handle error
-			console.error(error);
-		});
+document.addEventListener("DOMContentLoaded", function () {
+  fetchUserReviews().catch(console.error);
 });

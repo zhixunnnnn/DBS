@@ -1,8 +1,8 @@
 // See https://expressjs.com/en/guide/routing.html for routing
 
-const express = require('express');
-const commentsController = require('../controllers/commentsController');
-const jwtMiddleware = require('../middleware/jwtMiddleware');
+const express = require("express");
+const commentsController = require("../controllers/commentsController");
+const jwtMiddleware = require("../middleware/jwtMiddleware");
 
 const router = express.Router();
 
@@ -11,5 +11,8 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
+router.post("/create", commentsController.create);
+router.get("/retrieve/:reviewId", commentsController.retrieveByReviewId);
+router.delete("/delete/:id", commentsController.delete);
 
 module.exports = router;
