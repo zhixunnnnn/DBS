@@ -13,7 +13,7 @@ router.use(jwtMiddleware.verifyToken);
 
 router.post("/create", reviewsController.createReview);
 router.get("/retrieve/all", reviewsController.retrieveAll);
-router.get("/");
+router.get("/", reviewsController.retrieveByProductId);
 router.put("/update/:id", reviewsController.updateReview);
 router.delete("/delete/:id", reviewsController.deleteReview);
 

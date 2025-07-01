@@ -37,6 +37,23 @@ module.exports.retrieveAll = function (req, res) {
     });
 };
 
+module.exports.retrieveByProductId = function (req, res) {
+  const productId = req.query.productId;
+  if (!productId) {
+    return res.status(400).json({ error: "Missing productId" });
+  }
+
+  return reviewsModel
+    .retrieveByProductId(productId)
+    .then(function (reviews) {
+      return res.json({ reviews: reviews });
+    })
+    .catch(function (error) {
+      console.error(error);
+      return res.status(500).json({ error: error.message });
+    });
+};
+
 module.exports.updateReview = function (req, res) {
   const { rating, reviewText } = req.body;
   const reviewId = req.params.id;

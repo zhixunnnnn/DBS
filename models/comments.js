@@ -19,7 +19,9 @@ module.exports.create = function create(
   );
 };
 
-module.exports.retrieveByReviewId = function retrieveByReviewId(reviewId) {
+module.exports.retrieveCommentsByReviewId = function retrieveCommentsByReviewId(
+  reviewId
+) {
   const sql = `SELECT * FROM get_comments($1)`;
   return query(sql, [reviewId]).then(function (result) {
     const rows = result.rows;

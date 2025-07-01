@@ -21,11 +21,11 @@ module.exports.create = function (req, res) {
     });
 };
 
-module.exports.retrieveByReviewId = function (req, res) {
+module.exports.retrieveCommentsByReviewId = function (req, res) {
   const reviewId = req.params.reviewId;
 
   return commentsModel
-    .getComments(reviewId)
+    .retrieveCommentsByReviewId(reviewId)
     .then(function (comments) {
       return res.json({ comments: comments });
     })
@@ -43,7 +43,7 @@ module.exports.delete = function (req, res) {
   const memberId = req.user.memberId;
 
   return commentsModel
-    .deleteComment(commentId, memberId)
+    .delete(commentId, memberId)
     .then(function (result) {
       return res.json({ message: result });
     })

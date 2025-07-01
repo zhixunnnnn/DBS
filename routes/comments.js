@@ -12,7 +12,10 @@ const router = express.Router();
 router.use(jwtMiddleware.verifyToken);
 
 router.post("/create", commentsController.create);
-router.get("/retrieve/:reviewId", commentsController.retrieveByReviewId);
+router.get(
+  "/retrieve/:reviewId",
+  commentsController.retrieveCommentsByReviewId
+);
 router.delete("/delete/:id", commentsController.delete);
 
 module.exports = router;

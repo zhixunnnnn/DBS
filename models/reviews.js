@@ -32,6 +32,9 @@ module.exports.retrieveAll = function retrieveAll(memberId) {
 
 module.exports.retrieveByProductId = function (productId) {
   const sql = `SELECT * FROM get_reviews_by_product($1)`;
+  return query(sql, [productId]).then(function (result) {
+    return result.rows;
+  });
 };
 
 module.exports.updateReview = function update(
