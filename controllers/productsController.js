@@ -35,3 +35,19 @@ module.exports.retrieveAll = function (req, res) {
       return res.status(500).json({ error: error.message });
     });
 };
+
+module.exports.retrieveProductTypes = function (req, res) {
+  productsModel
+    .retrieveProductTypes()
+    .then(function (types) {
+      const productTypes =
+        Array.isArray(types) && typeof types[0] === "object"
+          ? types.map((row) => row.product_type)
+          : types;
+      return res.json({ productTypes: types });
+    })
+    .catch(function (error) {
+      console.error(error);
+      return res.status(500).json({ error: error.message });
+    });
+};

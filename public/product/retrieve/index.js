@@ -188,8 +188,12 @@ function createComment(reviewId, commentText, parentCommentId = null) {
   })
     .then((res) => res.json())
     .then((result) => {
-      if (result.error) {
-        alert(result.error);
+      if (
+        result.error ||
+        (typeof result.message === "string" &&
+          result.message.startsWith("Error:"))
+      ) {
+        alert(result.error || result.message);
       } else {
         // Refresh comments for this review only
         const commentsContainer = document.getElementById(
@@ -247,11 +251,11 @@ function fetchProductReviews(productId) {
             placeholder="Add a comment..." 
             style="
               width: 100%; 
-              height: 60px;
-              border-radius: 8px; 
+              height: 5rem;
+              border-radius: calc(23px - 10px); 
               border: 1px solid #e5e7eb; 
               padding: 10px 12px; 
-              margin-bottom: 8px; 
+              margin-bottom: 8px;
               font-size: 15px; 
               background: #fafbfc; 
               color: #222; 
@@ -266,11 +270,12 @@ function fetchProductReviews(productId) {
           <button 
             type="submit" 
             style="
+              width: 100%;
               background: #2563eb; 
               color: #fff; 
-              border: none; 
-              border-radius: 6px; 
-              padding: 8px 20px; 
+              border: none;
+              border-radius: calc(23px - 10px); 
+              padding: 8px 10px; 
               font-size: 15px; 
               font-weight: 500; 
               cursor: pointer; 
@@ -279,15 +284,16 @@ function fetchProductReviews(productId) {
             "
             onmouseover="this.style.background='#1d4ed8'"
             onmouseout="this.style.background='#2563eb'"
-          >Submit</button>
+          >Send Comment</button>
         `;
         commentForm.style.marginTop = "12px";
         commentForm.style.marginBottom = "18px";
         commentForm.style.background = "#fff";
-        commentForm.style.borderRadius = "10px";
+        commentForm.style.borderRadius = "23px";
         commentForm.style.boxShadow = "0 2px 8px rgba(0,0,0,0.03)";
-        commentForm.style.padding = "16px";
+        commentForm.style.padding = "10px";
         commentForm.style.border = "1px solid #f1f1f1";
+        commentForm.style.fontFamily = "SF Pro Display";
 
         commentForm.addEventListener("submit", function (e) {
           e.preventDefault();

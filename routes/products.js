@@ -1,8 +1,8 @@
 // See https://expressjs.com/en/guide/routing.html for routing
 
-const express = require('express');
-const productsController = require('../controllers/productsController');
-const jwtMiddleware = require('../middleware/jwtMiddleware');
+const express = require("express");
+const productsController = require("../controllers/productsController");
+const jwtMiddleware = require("../middleware/jwtMiddleware");
 
 const router = express.Router();
 
@@ -11,8 +11,8 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
-router.get('/:code', productsController.retrieveById);
-
-router.get('/', productsController.retrieveAll);
+router.get("/types", productsController.retrieveProductTypes);
+router.get("/:code", productsController.retrieveById);
+router.get("/", productsController.retrieveAll);
 
 module.exports = router;
