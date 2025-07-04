@@ -5,7 +5,7 @@ window.addEventListener("DOMContentLoaded", function () {
   const token = localStorage.getItem("token");
   const reviewId = localStorage.getItem("reviewId");
 
-  const form = document.querySelector("form"); // Only have 1 form in this HTML
+  const form = document.querySelector("form");
   const reviewIdInput = form.querySelector("input[name=reviewId]");
   reviewIdInput.value = reviewId;
 

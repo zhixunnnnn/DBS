@@ -50,11 +50,7 @@ window.addEventListener("DOMContentLoaded", function () {
           const productIdInput = document.querySelector(
             "input[name='productId']"
           );
-          // Log the saleOrder object for debugging
-          console.log("Selected saleOrder:", saleOrder);
-          // Try both possible keys
           productIdInput.value = saleOrder.productId || saleOrder.product_id;
-          // Log what is being set
           console.log("Setting productId input to:", productIdInput.value);
         });
         createReviewCell.appendChild(viewProductButton);
@@ -88,10 +84,6 @@ document.querySelector("form").addEventListener("submit", function (event) {
   const rating = document.querySelector("#rating").value;
   const reviewText = document.querySelector("#reviewText").value;
 
-  // Debugging: log the values
-  console.log("Submitting review with:", { productId, rating, reviewText });
-
-  // Validation
   if (!productId || !rating || !reviewText) {
     alert("Please fill in all fields and select a product to review.");
     return;

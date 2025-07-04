@@ -51,7 +51,10 @@ function fetchProduct(productId) {
 }
 
 function renderComments(comments, parentId = null, level = 0) {
-  const currentUserId = localStorage.getItem("memberId"); // Make sure you store memberId in localStorage on login
+  // This function recursively renders comments and their replies
+  // It takes an array of comments, a parent comment ID, and the current level of nesting
+  // It returns a container element with the rendered comments
+  const currentUserId = localStorage.getItem("memberId");
   const container = document.createElement("div");
   comments
     .filter((comment) => comment.parentCommentId === parentId)
@@ -106,6 +109,13 @@ function renderComments(comments, parentId = null, level = 0) {
   return container;
 }
 
+// This function fetches comments for a specific review and renders them
+// It takes a reviewId and a commentsContainer element to display the comments
+// It uses the fetch API to retrieve comments from the server and then renders them using renderComments
+// It also attaches event handlers for reply and delete buttons
+// The commentsContainer is updated with the rendered comments
+// If no comments are found, it displays a message indicating that
+// no comments were found.
 function fetchAndRenderComments(reviewId, commentsContainer) {
   const token = localStorage.getItem("token");
   fetch(`/comments/retrieve/${reviewId}`, {
@@ -124,6 +134,12 @@ function fetchAndRenderComments(reviewId, commentsContainer) {
     });
 }
 
+// This function attaches event handlers to the comment container
+// It listens for click events on the container and checks if the clicked element
+// is a reply button, submit reply button, or delete button.
+// If it's a reply button, it toggles the visibility of the reply form.
+// If it's a submit reply button, it retrieves the comment text and creates a new comment.
+// If it's a delete button, it confirms the deletion and calls the deleteComment function.
 function attachCommentHandlers(container, reviewId) {
   // Remove any previous event listeners by cloning the node
   const newContainer = container.cloneNode(true);
@@ -155,7 +171,8 @@ function attachCommentHandlers(container, reviewId) {
   });
 }
 
-// Add deleteComment function
+// This function deletes a comment by its ID
+// It sends a DELETE request to the server with the comment ID and the user's JWT token.
 function deleteComment(commentId, reviewId) {
   const token = localStorage.getItem("token");
   fetch(`/comments/delete/${commentId}`, {
@@ -176,6 +193,9 @@ function deleteComment(commentId, reviewId) {
     });
 }
 
+// This function creates a new comment for a specific review
+// It sends a POST request to the server with the review ID, comment text, and optional parent comment ID.
+// If the request is successful, it refreshes the comments for that review.
 function createComment(reviewId, commentText, parentCommentId = null) {
   const token = localStorage.getItem("token");
   fetch("/comments/create", {

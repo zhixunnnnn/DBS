@@ -4,8 +4,9 @@ window.addEventListener("DOMContentLoaded", function () {
 
   const form = document.querySelector("form");
   const button = document.querySelector("button");
-  const table = document.querySelector("table.summary-table"); // <-- Add this line
+  const table = document.querySelector("table.summary-table");
 
+  // Fetches the table so it displays on admin page on load
   fetchSalesOrderSummary();
 
   function fetchSalesOrderSummary(queryParams = "") {
@@ -19,11 +20,11 @@ window.addEventListener("DOMContentLoaded", function () {
       })
       .then(function (body) {
         if (body.error) throw new Error(body.error);
-        renderTable(body.summary || []); // <-- Add this line
+        renderTable(body.summary || []);
       })
       .catch(function (error) {
         console.error(error);
-        renderTable([]); // Optionally clear table on error
+        renderTable([]);
       });
   }
 
@@ -40,11 +41,12 @@ window.addEventListener("DOMContentLoaded", function () {
     const headerRow = document.createElement("tr");
     headers.forEach(function (key) {
       const th = document.createElement("th");
-      // Insert spaces before capital letters for better readability
+      // Formats the database data response column names and
+      // inserts spaces before capital letters for better readability.
       th.textContent = key
-        .replace(/([a-z])([A-Z])/g, "$1 $2")
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+        .replace(/([a-z])([A-Z])/g, "$1 $2") // Adds a space before any uppercase letter that follows a lowercase letter
+        .replace(/_/g, " ") // Replaces underscores with spaces
+        .replace(/\b\w/g, (c) => c.toUpperCase()); // Capitalises the first letter of each word.
       th.style.letterSpacing = "0.03em";
       th.style.fontFamily =
         "'SF Pro Display', 'Courier New', Courier, monospace";
@@ -60,12 +62,15 @@ window.addEventListener("DOMContentLoaded", function () {
         const td = document.createElement("td");
         let value = row[key];
         if (
+          // Checks if the value is a string that looks like a date
+          // If it does it converts it to a JavaScript date object and formats it
           value &&
           typeof value === "string" &&
           value.match(/^\d{4}-\d{2}-\d{2}/)
         ) {
           value = new Date(value).toLocaleString();
         }
+        // If the value is null or undefined, set it to an empty string
         td.textContent = value !== null && value !== undefined ? value : "";
         tr.appendChild(td);
       });
@@ -76,10 +81,13 @@ window.addEventListener("DOMContentLoaded", function () {
 
   function handleFormSubmission(event) {
     event.preventDefault();
+    // Form data object with all form input values
     const formData = new FormData(form);
     const params = [];
     for (const [key, value] of formData.entries()) {
+      // Only include the key-value pair if the value is not empty
       if (value !== "") {
+        // Encode the key and value to ensure they are URL-safe
         params.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
       }
     }
