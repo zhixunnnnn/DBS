@@ -1,6 +1,6 @@
-const express = require('express');
-const cartController = require('../controllers/cartsController');
-const jwtMiddleware = require('../middleware/jwtMiddleware');
+const express = require("express");
+const cartController = require("../controllers/cartsController");
+const jwtMiddleware = require("../middleware/jwtMiddleware");
 
 const router = express.Router();
 
@@ -8,5 +8,9 @@ const router = express.Router();
 // Here the jwtMiddleware is applied at the router level to apply to all routes in this file eg. router.use(...)
 
 router.use(jwtMiddleware.verifyToken);
+router.get("/", cartController.retrieveCartItems);
+router.get("/summary", cartController.getCartSummary);
+router.post("/create", cartController.createCartItems);
+router.put("/update", cartController.updateCartItems);
 
 module.exports = router;
