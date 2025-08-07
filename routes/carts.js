@@ -12,5 +12,6 @@ router.get("/", cartController.retrieveCartItems);
 router.get("/summary", cartController.getCartSummary);
 router.post("/create", cartController.createCartItems);
 router.put("/update", cartController.updateCartItems);
+router.delete("/delete", cartController.deleteCartItems);
 
 module.exports = router;

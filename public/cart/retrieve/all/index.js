@@ -61,9 +61,10 @@ function fetchCartItems(token) {
         // Add event listener to updateButton
         updateButton.addEventListener("click", function () {
           const updatedQuantity = quantityInput.value;
+          const cartItemId = row.dataset.cartItemId;
           const updatedCartItem = {
+            cartItemId: cartItemId,
             quantity: Number(updatedQuantity),
-            productId: cartItem.productId, // Add the missing value for 'productId'
           };
 
           fetch("/carts/update", {
@@ -75,11 +76,36 @@ function fetchCartItems(token) {
             body: JSON.stringify(updatedCartItem),
           })
             .then(function (response) {
-              location.reload();
+              if (!response.ok) throw new Error("Failed to update cart item");
               return response.json();
             })
-            .then(function () {
-              // Handle response
+            .then(function (body) {
+              alert("Cart item updated successfully.");
+              location.reload();
+            })
+            .catch(function (error) {
+              alert(error.message);
+              location.reload();
+            });
+        });
+
+        deleteButton.addEventListener("click", function () {
+          const cartItemId = row.dataset.cartItemId;
+          fetch("/carts/delete", {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ cartItemId }),
+          })
+            .then(function (response) {
+              if (!response.ok) throw new Error("Failed to delete cart item");
+              return response.json();
+            })
+            .then(function (body) {
+              alert("Cart item deleted successfully.");
+              location.reload();
             })
             .catch(function (error) {
               console.error(error);

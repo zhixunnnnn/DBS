@@ -62,7 +62,35 @@ module.exports.retrieveCartItems = function (req, res) {
     });
 };
 
-module.exports.deleteCartItems = function (req, res) {};
+module.exports.deleteCartItems = function (req, res) {
+  const memberId = req.user.memberId;
+  const { cartItemId } = req.body;
+
+  if (!cartItemId) {
+    return res
+      .status(400)
+      .json({ success: false, message: "cartItemId is required." });
+  }
+
+  return cartsModel
+    .ensureCart(memberId)
+    .then((cart) => {
+      return cartsModel.deleteCartItem(cart.id, cartItemId);
+    })
+    .then(() => {
+      return res.status(200).json({
+        success: true,
+        message: "Cart item deleted successfully.",
+      });
+    })
+    .catch((error) => {
+      console.error(error);
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    });
+};
 
 module.exports.getCartSummary = function (req, res) {
   const memberId = req.user.memberId;

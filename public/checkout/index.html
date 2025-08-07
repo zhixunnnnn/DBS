@@ -1,20 +1,193 @@
-<html>
-
-<head>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
     <title>Checkout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="/main.css" rel="stylesheet" />
     <link href="/index.css" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="../auth.js" defer></script>
     <script src="../header.js" defer></script>
-</head>
+    <script src="./index.js" defer></script>
+    <style>
+      main {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
+          sans-serif;
+        background-color: #ffffff;
+      }
+      body {
+        background-color: #ffffff;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50">
+    <div id="header-container" class="w-full"></div>
+    <main class="min-h-screen flex flex-col items-center py-8">
+      <h2 class="text-3xl font-semibold mb-8">Checkout</h2>
+      <div class="w-full max-w-6xl flex flex-col md:flex-row gap-8">
+        <section class="flex-1 rounded-xl p-8 mb-4 md:mb-0">
+          <form
+            class="w-full space-y-2"
+            autocomplete="off"
+            onsubmit="return false;"
+          >
+            <div class="font-medium text-lg mb-3 mt-3 flex items-center gap-2">
+              <i data-lucide="user" class="w-5 h-5 text-black"></i>
+              Contact Details
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <input
+                  type="text"
+                  placeholder="First Name"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="Last Name"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+            </div>
+            <div>
+              <div>
+                <input
+                  type="email"
+                  placeholder="Email"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+            </div>
+            <div>
+              <div>
+                <input
+                  type="tel"
+                  placeholder="Phone Number"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div
+                class="font-medium text-lg mb-4 mt-10 flex items-center gap-2"
+              >
+                <i data-lucide="map-pin" class="w-5 h-5 text-black"></i>
+                Shipping Address
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="Address"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="Apartment, suite, etc. (optional)"
+                  class="mt-1 mb-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+              <div class="relative w-full">
+                <select
+                  id="country"
+                  name="country"
+                  required
+                  class="block w-full appearance-none rounded-xl border border-gray-300 px-3 py-3 text-md"
+                >
+                  <option value="" disabled selected hidden>
+                    Country/Region
+                  </option>
+                  <option value="United States">United States</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="China">China</option>
+                  <option value="India">India</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Indonesia">Indonesia</option>
+                  <option value="Philippines">Philippines</option>
+                  <option value="Vietnam">Vietnam</option>
+                  <option value="Thailand">Thailand</option>
+                  <option value="Australia">Australia</option>
+                  <!-- Add more countries as needed -->
+                </select>
+                <!-- Arrow icon, well-padded and aligned -->
+                <div
+                  class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4"
+                >
+                  <i data-lucide="chevron-down" class="w-5 h-5 text-black"></i>
+                </div>
+              </div>
 
-<body>
-    <div id="header-container"></div>
-    <section style="height: auto">
-        <div>
-            <h1>This is the main page for you to implement checkout</h1>
-        </div>
-    </section>
-</body>
-
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  placeholder="State"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+                <input
+                  type="text"
+                  placeholder="ZIP Code"
+                  class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-md"
+                />
+              </div>
+            </div>
+            <div>
+              <div class="font-medium mb-2">Shipping method</div>
+              <div
+                id="shipping-method"
+                class="bg-gray-50 rounded-lg p-4 text-gray-700 text-sm"
+              >
+                Standard shipping
+              </div>
+            </div>
+          </form>
+        </section>
+        <!-- Right: Order Summary -->
+        <aside class="w-full max-w-sm rounded-xl p-8 space-y-6">
+          <h2 class="text-lg font-semibold flex items-center gap-2 mb-4">
+            <i data-lucide="shopping-cart" class="w-5 h-5 text-black"></i>
+            Order Summary
+          </h2>
+          <div id="cart-items-list" class="space-y-4"></div>
+          <div>
+            <div
+              id="discount-section"
+              class="text-green-600 text-xs mt-1"
+            ></div>
+          </div>
+          <div class="border-t border-gray-300 pt-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span>Subtotal</span>
+              <span id="subtotal-amount">$0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Shipping</span>
+              <span id="shipping-amount">$0.00</span>
+            </div>
+            <div class="flex justify-between font-bold text-base mt-2">
+              <span>Total</span>
+              <span id="total-amount">$0.00</span>
+            </div>
+          </div>
+          <button
+            id="place-order-btn"
+            type="button"
+            class="w-full py-3 mt-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-500 text-white font-semibold text-base hover:from-blue-700 hover:to-indigo-600 transition-all shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            Place Order
+          </button>
+        </aside>
+      </div>
+    </main>
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        lucide.createIcons();
+      });
+    </script>
+  </body>
 </html>

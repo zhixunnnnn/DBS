@@ -1,12 +1,18 @@
-const { query } = require("../database");
-const { prismaClient, PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../prisma");
 const {
-  EMPTY_RESULT_ERROR,
-  SQL_ERROR_CODE,
-  UNIQUE_VIOLATION_ERROR,
-  FOREIGN_KEY_VIOLATION_ERROR,
-} = require("../errors");
+  checkExistingCartItem,
+  parseCartItemInput,
+  calculateNewQuantity,
+  validateStock,
+  getCartItemById,
+  parseCartId,
+  formatCartItem,
+  handlePrismaError,
+  parseCartAndCartItemId,
+  assertCartItemOwnership,
+  calculateCartSummary,
+} = require("../utils/cartUtils");
+const { getProductById } = require("../utils/productUtils");
 
 // Ensures that the user has a cart, if not it will create a cart for the user
 module.exports.ensureCart = async function (memberId) {
@@ -24,122 +30,105 @@ module.exports.ensureCart = async function (memberId) {
     });
 };
 
+/**
+ * Adds an item to the cart, updating quantity if it already exists.
+ * @param {Object} deps - Dependencies (prisma, getProductById, etc.)
+ * @param {number|string} cartId
+ * @param {number|string} productId
+ * @param {number|string} quantity
+ * @returns {Promise<Object>} The created or updated cart item.
+ */
 module.exports.addCartItem = async function (cartId, productId, quantity) {
-  const parsedCartId = Number(cartId);
-  const parsedProductId = Number(productId);
-  const parsedQuantity = Number(quantity);
-
-  // Checks if each input is an integer and a positive number
-  if (
-    !Number.isInteger(parsedCartId) ||
-    !Number.isInteger(parsedProductId) ||
-    isNaN(parsedQuantity) ||
-    parsedQuantity <= 0
-  ) {
-    throw new Error(
-      "Invalid input: cartId, productId must be integers and quantity must be a positive number"
-    );
-  }
-
   try {
-    // Checks if the item already exists in the user's cart
-    const existingCartItem = await prisma.cartItem.findFirst({
-      where: {
-        cartId: parsedCartId,
-        productId: parsedProductId,
-      },
-    });
+    // 1. Parse and validate input
+    const { parsedCartId, parsedProductId, parsedQuantity } =
+      parseCartItemInput(cartId, productId, quantity);
 
-    // If the item already exists in the cart, update the quantity to increment it by 1
-    if (existingCartItem) {
-      return prisma.cartItem.update({
-        where: { id: existingCartItem.id },
+    // 2. Retrieve product and stock quantity
+    const product = await getProductById(productId);
+    const stockQuantity = product.stockQuantity;
+
+    // 3. Check if the item is already in the user's cart
+    const existingCartItem = await checkExistingCartItem(
+      prisma,
+      parsedCartId,
+      parsedProductId
+    );
+
+    // 4. Calculate new quantity and validate stock
+    const newQuantity = calculateNewQuantity(parsedQuantity, existingCartItem);
+    validateStock(newQuantity, stockQuantity);
+
+    // 5. Update or create cart item in a transaction
+    return await prisma.$transaction(async (tx) => {
+      if (existingCartItem) {
+        return tx.cartItem.update({
+          where: { id: existingCartItem.id },
+          data: { quantity: newQuantity },
+        });
+      }
+      return tx.cartItem.create({
         data: {
-          quantity: {
-            increment: parsedQuantity,
-          },
+          cartId: parsedCartId,
+          productId: parsedProductId,
+          quantity: parsedQuantity,
         },
       });
-    }
-
-    // If the item does not exist in the cart, create a new cart item
-    return prisma.cartItem.create({
-      data: {
-        cartId: parsedCartId,
-        productId: parsedProductId,
-        quantity: parsedQuantity,
-      },
     });
   } catch (error) {
-    if (error instanceof PrismaClientKnownRequestError) {
-      switch (error.code) {
-        case "P2002":
-          throw new UNIQUE_VIOLATION_ERROR(
-            "Unique constraint failed on cartItem."
-          );
-        case "P2003":
-          throw new FOREIGN_KEY_VIOLATION_ERROR(
-            "Foreign key constraint failed on cartItem."
-          );
-        case "P2025":
-          throw new EMPTY_RESULT_ERROR("Cart item not found.");
-        default:
-          throw new Error(`Database error: ${error.message}`);
-      }
-    }
+    handlePrismaError(error);
     throw error;
   }
 };
 
+/**
+ * Updates the quantity of a cart item, ensuring stock and input validity.
+ * @param {number|string} cartItemId - The cart item ID.
+ * @param {number|string} quantity - The new quantity to set.
+ * @returns {Promise<Object>} The updated cart item.
+ * @throws {Error} If input is invalid, cart item or product not found, or stock is insufficient.
+ */
 module.exports.updateCartItem = async function (cartItemId, quantity) {
-  const parsedCartItemId = Number(cartItemId);
-  const parsedQuantity = Number(quantity);
-
-  if (
-    !Number.isInteger(parsedCartItemId) ||
-    isNaN(parsedQuantity) ||
-    parsedQuantity < 1
-  ) {
-    throw new Error("Quantity must be at least 1");
-  }
-
   try {
-    return prisma.cartItem.update({
+    // Parse and validate input using shared utility
+    const { parsedCartId: parsedCartItemId, parsedQuantity } =
+      parseCartItemInput(cartItemId, undefined, quantity);
+
+    // Fetch the cart item (throws if not found)
+    const cartItem = await getCartItemById(prisma, parsedCartItemId);
+
+    // Fetch the product (throws if not found)
+    const product = await getProductById(cartItem.productId);
+    const stockQuantity = product.stockQuantity || product.stockquantity;
+    if (parsedQuantity > stockQuantity) {
+      throw new Error(
+        `Cannot update cart: requested quantity (${parsedQuantity}) exceeds available stock (${stockQuantity}).`
+      );
+    }
+
+    // Update the cart item
+    return await prisma.cartItem.update({
       where: { id: parsedCartItemId },
-      data: {
-        quantity: parsedQuantity,
-      },
+      data: { quantity: parsedQuantity },
     });
   } catch (error) {
-    if (error instanceof PrismaClientKnownRequestError) {
-      switch (error.code) {
-        case "P2002":
-          throw new UNIQUE_VIOLATION_ERROR(
-            "Unique constraint failed on cartItem."
-          );
-        case "P2003":
-          throw new FOREIGN_KEY_VIOLATION_ERROR(
-            "Foreign key constraint failed: cart or product does not exist."
-          );
-        case "P2025":
-          throw new EMPTY_RESULT_ERROR("Cart item not found.");
-        default:
-          throw new Error(`Database error: ${error.message}`);
-      }
-    }
+    handlePrismaError(error);
     throw error;
   }
 };
 
+/**
+ * Retrieves all items in a cart, including related product details.
+ * @param {number|string} cartId - The ID of the cart whose items are to be retrieved.
+ * @returns {Promise<Array<Object>>} An array of formatted cart items. Returns an empty array if the cart has no items.
+ * @throws {Error} If the cart ID is invalid or a database error occurs.
+ */
 module.exports.getCartItems = async function (cartId) {
   try {
-    // Validate cartId
-    const parsedCartId = Number(cartId);
-    if (isNaN(parsedCartId)) {
-      throw new Error("Invalid cart ID.");
-    }
+    // 1. Validate cartId using shared utility
+    const parsedCartId = parseCartId(cartId);
 
-    // Fetch items with related product data
+    // 2. Fetch items with related product data
     const items = await prisma.cartItem.findMany({
       where: { cartId: parsedCartId },
       include: {
@@ -153,49 +142,58 @@ module.exports.getCartItems = async function (cartId) {
       },
     });
 
-    // Handle empty cart
-    if (!items || items.length === 0) {
-      return []; // Let controller handle response formatting
-    }
-
-    // Format and compute subtotal
-    return items.map((item) => {
-      const unitPrice = parseFloat(item.product.unitPrice);
-      const quantity = parseFloat(item.quantity);
-
-      return {
-        id: item.id,
-        productDescription: item.product.description,
-        country: item.product.country,
-        unitPrice,
-        quantity,
-      };
-    });
+    // 3. Return formatted items (empty array if none)
+    return (items || []).map(formatCartItem);
   } catch (error) {
-    if (error instanceof PrismaClientKnownRequestError) {
-      switch (error.code) {
-        case "P2003":
-          throw new Error("Invalid foreign key reference.");
-        case "P2025":
-          throw new Error("Cart not found.");
-        default:
-          throw new Error("Database error occurred.");
-      }
-    }
+    handlePrismaError(error);
     throw error;
   }
 };
 
+/**
+ * Deletes a cart item after verifying it belongs to the specified cart.
+ * @param {number|string} cartId - The ID of the cart to which the item should belong.
+ * @param {number|string} cartItemId - The ID of the cart item to delete.
+ * @returns {Promise<boolean>} Returns true if the cart item was successfully deleted.
+ * @throws {Error} If the input is invalid, the cart item does not exist, does not belong to the cart, or a database error occurs.
+ */
+module.exports.deleteCartItem = async function (cartId, cartItemId) {
+  try {
+    // 1. Parse and validate input
+    const { parsedCartId, parsedCartItemId } = parseCartAndCartItemId(
+      cartId,
+      cartItemId
+    );
+
+    // 2. Ensure the cart item exists and belongs to the user's cart
+    const cartItem = await getCartItemById(prisma, parsedCartItemId);
+
+    // 3. Assert that the cart item belongs to the user's cart
+    assertCartItemOwnership(cartItem, parsedCartId);
+
+    // 4. Delete the cart item
+    await prisma.cartItem.delete({
+      where: { id: parsedCartItemId },
+    });
+    return true;
+  } catch (error) {
+    handlePrismaError(error);
+    throw error;
+  }
+};
+
+/**
+ * Retrieves a summary of the cart, including total quantity and total price.
+ * @param {number|string} cartId - The ID of the cart to summarize.
+ * @returns {Promise<{ totalQuantity: number, totalPrice: number }>} The cart summary.
+ * @throws {Error} If the cart ID is invalid or a database error occurs.
+ */
 module.exports.getCartSummary = async function (cartId) {
   try {
-    // Validate cartId
-    const parsedCartId = Number(cartId);
-    if (isNaN(parsedCartId)) {
-      throw new Error("Invalid cart ID");
-    }
+    const parsedCartId = parseCartId(cartId);
 
     // Fetch all cart items with their product prices
-    const summary = await prisma.cartItem.findMany({
+    const items = await prisma.cartItem.findMany({
       where: { cartId: parsedCartId },
       include: {
         product: {
@@ -206,31 +204,9 @@ module.exports.getCartSummary = async function (cartId) {
       },
     });
 
-    // Calculate total quantity and total price
-    let totalQuantity = 0;
-    let totalPrice = 0;
-    for (const item of summary) {
-      const quantity = Number(item.quantity);
-      const unitPrice = Number(item.product.unitPrice);
-      totalQuantity += quantity;
-      totalPrice += quantity * unitPrice;
-    }
-
-    return {
-      totalQuantity,
-      totalPrice: Number(totalPrice.toFixed(2)),
-    };
+    return calculateCartSummary(items);
   } catch (error) {
-    if (error instanceof prisma.PrismaClientKnownRequestError) {
-      switch (error.code) {
-        case "P2003":
-          throw new Error("Invalid foreign key reference.");
-        case "P2025":
-          throw new Error("Cart not found.");
-        default:
-          throw new Error("Database error occurred.");
-      }
-    }
+    handlePrismaError(error);
     throw error;
   }
 };
