@@ -13,6 +13,7 @@ const {
 } = require("../utils/cartUtils");
 const { handlePrismaError } = require("../utils/errors");
 const { getProductById } = require("../utils/productUtils");
+const { ensureCart } = require("../utils/cartUtils");
 
 /**
  * Adds an item to the cart, updating quantity if it already exists.

@@ -7,8 +7,7 @@ module.exports.createCartItems = function (req, res) {
   const memberId = req.user.memberId;
   const { productId, quantity } = req.body;
 
-  return cartsModel
-    .ensureCart(memberId)
+  return ensureCart(memberId)
     .then((cart) => {
       return cartsModel.addCartItem(cart.id, productId, quantity);
     })
@@ -44,8 +43,7 @@ module.exports.updateCartItems = function (req, res) {
 module.exports.retrieveCartItems = function (req, res) {
   const memberId = req.user.memberId;
 
-  return cartsModel
-    .ensureCart(memberId)
+  return ensureCart(memberId)
     .then((cart) => cartsModel.getCartItems(cart.id))
     .then((items) => {
       return res.status(200).json({
@@ -73,8 +71,7 @@ module.exports.deleteCartItems = function (req, res) {
       .json({ success: false, message: "cartItemId is required." });
   }
 
-  return cartsModel
-    .ensureCart(memberId)
+  return ensureCart(memberId)
     .then((cart) => {
       return cartsModel.deleteCartItem(cart.id, cartItemId);
     })
@@ -96,8 +93,7 @@ module.exports.deleteCartItems = function (req, res) {
 module.exports.getCartSummary = function (req, res) {
   const memberId = req.user.memberId;
 
-  return cartsModel
-    .ensureCart(memberId)
+  return ensureCart(memberId)
     .then((cart) => cartsModel.getCartSummary(cart.id))
     .then((summary) => {
       return res.status(200).json({

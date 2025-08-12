@@ -12,7 +12,7 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 
 function fetchCartItems(token) {
-  return fetch("/carts/", {
+  return fetch("/carts", {
     headers: {
       Authorization: `Bearer ${token}`,
     },

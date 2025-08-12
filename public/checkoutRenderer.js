@@ -39,12 +39,23 @@ export function renderCartItems(items) {
 
     info.append(name, country, qty);
 
-    const price = document.createElement("div");
-    price.className = "font-semibold text-gray-900";
+    const priceWrap = document.createElement("div");
+    priceWrap.className = "text-right";
+    const priceTotal = document.createElement("div");
+    priceTotal.className = "font-semibold text-gray-900";
     const total = Number(item.unitPrice) * Number(item.quantity);
-    price.textContent = currency.format(isFinite(total) ? total : 0);
+    priceTotal.textContent = currency.format(isFinite(total) ? total : 0);
+    priceWrap.appendChild(priceTotal);
 
-    root.append(imgWrap, info, price);
+    if (Number(item.quantity) > 1) {
+      const eachEl = document.createElement("div");
+      eachEl.className = "text-xs text-gray-500";
+      const each = Number(item.unitPrice);
+      eachEl.textContent = `${currency.format(isFinite(each) ? each : 0)} each`;
+      priceWrap.appendChild(eachEl);
+    }
+
+    root.append(imgWrap, info, priceWrap);
     list.appendChild(root);
   }
 }
