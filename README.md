@@ -1,5 +1,3 @@
-# Audio Store – Full‑Stack DB Systems Project
-
 This project implements a small e‑commerce flow with authentication, product browsing, cart management, a discount engine, and a checkout preview. It is built with Node.js/Express, PostgreSQL, and Prisma.
 
 ### Key features
