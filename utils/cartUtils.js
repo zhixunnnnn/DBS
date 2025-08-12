@@ -1,9 +1,31 @@
-// cartUtils.js - Utility functions for cart operations
-
 const prismaErrorMessages = require("./prismaErrorMessages.json");
 const {
   PrismaClientKnownRequestError,
 } = require("@prisma/client/runtime/library");
+const prisma = require("../lib/prisma");
+
+/**
+ * Ensures that a user has a cart. If a cart does not exist for the given memberId,
+ * a new cart will be created and returned.
+ * @param {string|number} memberId - The unique identifier of the member.
+ * @param {object} [prisma=defaultPrisma] - The Prisma client instance (for dependency injection/testing).
+ * @returns {Promise<object>} Resolves with the cart object for the user.
+ * @throws {TypeError} If memberId is not provided.
+ * @example
+ * const cart = await ensureCart("user-123");
+ */
+async function ensureCart(memberId) {
+  if (!memberId) throw new TypeError("Parameter 'memberId' is required");
+  // Find existing cart
+  const cart = await prisma.cart.findFirst({
+    where: { memberId },
+  });
+  if (cart) return cart;
+  // Create new cart if not found
+  return prisma.cart.create({
+    data: { memberId },
+  });
+}
 
 /**
  * Checks if the item is already in the user's cart.
@@ -192,24 +214,6 @@ function formatCartItem(item) {
   };
 }
 
-/**
- * Handles known Prisma errors and throws user-friendly messages. Logs unexpected errors.
- * @param {Error} error
- * @throws {Error} With user-friendly message.
- */
-function handlePrismaError(error) {
-  if (error instanceof PrismaClientKnownRequestError) {
-    const message =
-      prismaErrorMessages[error.code] || `Database error: ${error.message}`;
-    const err = new Error(message);
-    err.status = 400;
-    throw err;
-  }
-  // Log unexpected errors for observability
-  console.error("Unexpected error in cart operation:", error);
-  throw error;
-}
-
 module.exports = {
   checkExistingCartItem,
   parseCartItemInput,
@@ -218,8 +222,8 @@ module.exports = {
   getCartItemById,
   parseCartId,
   formatCartItem,
-  handlePrismaError,
   parseCartAndCartItemId,
   assertCartItemOwnership,
   calculateCartSummary,
+  ensureCart,
 };

@@ -1,4 +1,4 @@
-const prisma = require("../prisma");
+const prisma = require("../lib/prisma");
 const {
   checkExistingCartItem,
   parseCartItemInput,
@@ -7,28 +7,12 @@ const {
   getCartItemById,
   parseCartId,
   formatCartItem,
-  handlePrismaError,
   parseCartAndCartItemId,
   assertCartItemOwnership,
   calculateCartSummary,
 } = require("../utils/cartUtils");
+const { handlePrismaError } = require("../utils/errors");
 const { getProductById } = require("../utils/productUtils");
-
-// Ensures that the user has a cart, if not it will create a cart for the user
-module.exports.ensureCart = async function (memberId) {
-  return prisma.cart
-    .findFirst({
-      where: {
-        memberId: memberId,
-      },
-    })
-    .then((cart) => {
-      if (cart) return cart;
-      return prisma.cart.create({
-        data: { memberId: memberId },
-      });
-    });
-};
 
 /**
  * Adds an item to the cart, updating quantity if it already exists.

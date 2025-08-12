@@ -44,18 +44,19 @@ model memberRole {
 }
 
 model product {
-  id             Int             @id @default(autoincrement())
-  name           String?         @db.VarChar(255)
-  description    String?
-  unitPrice      Decimal         @map("unit_price") @db.Decimal
-  stockQuantity  Decimal         @default(0) @map("stock_quantity") @db.Decimal
-  country        String?         @db.VarChar(100)
-  productType    String?         @map("product_type") @db.VarChar(50)
-  imageUrl       String?         @default("/images/product.png") @map("image_url") @db.VarChar(255)
-  manufacturedOn DateTime?       @map("manufactured_on") @db.Timestamp(6)
-  review         review[]
-  saleOrderItem  saleOrderItem[]
-  cartItem       cartItem[]
+  id                   Int                     @id @default(autoincrement())
+  name                 String?                 @db.VarChar(255)
+  description          String?
+  unitPrice            Decimal                 @map("unit_price") @db.Decimal
+  stockQuantity        Decimal                 @default(0) @map("stock_quantity") @db.Decimal
+  country              String?                 @db.VarChar(100)
+  productType          String?                 @map("product_type") @db.VarChar(50)
+  imageUrl             String?                 @default("/images/product.png") @map("image_url") @db.VarChar(255)
+  manufacturedOn       DateTime?               @map("manufactured_on") @db.Timestamp(6)
+  review               review[]
+  saleOrderItem        saleOrderItem[]
+  cartItem             cartItem[]
+  productDiscountTiers product_discount_tier[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -113,4 +114,32 @@ model cartItem {
   product   product @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_cart_item_product")
 
   @@map("cart_item")
+}
+
+model product_discount_tier {
+  id         Int       @id @default(autoincrement())
+  productId  Int       @map("product_id")
+  minQty     Decimal   @map("min_qty") @db.Decimal(10, 2)
+  percentOff Decimal   @map("percent_off") @db.Decimal(5, 2)
+  startsAt   DateTime? @map("starts_at")
+  endsAt     DateTime? @map("ends_at")
+  isActive   Boolean   @default(true) @map("is_active")
+  product    product   @relation(fields: [productId], references: [id])
+
+  @@unique([productId, minQty])
+  @@index([productId, isActive, startsAt, endsAt, minQty])
+  @@map("product_discount_tier")
+}
+
+model cart_value_discount {
+  id           Int       @id @default(autoincrement())
+  minCartTotal Decimal   @map("min_cart_total") @db.Decimal(10, 2)
+  percentOff   Decimal   @map("percent_off") @db.Decimal(5, 2) // 0..100
+  startsAt     DateTime? @map("starts_at")
+  endsAt       DateTime? @map("ends_at")
+  isActive     Boolean   @default(true) @map("is_active")
+
+  @@unique([minCartTotal])
+  @@index([isActive, startsAt, endsAt, minCartTotal])
+  @@map("cart_value_discount")
 }

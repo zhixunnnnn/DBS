@@ -10,7 +10,7 @@
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="../auth.js" defer></script>
     <script src="../header.js" defer></script>
-    <script src="./index.js" defer></script>
+    <script type="module" src="./index.js"></script>
     <style>
       main {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -154,20 +154,22 @@
             Order Summary
           </h2>
           <div id="cart-items-list" class="space-y-4"></div>
-          <div>
-            <div
-              id="discount-section"
-              class="text-green-600 text-xs mt-1"
-            ></div>
-          </div>
+          <div id="discount-section" class="text-green-600 text-xs mt-1"></div>
           <div class="border-t border-gray-300 pt-4 space-y-2 text-sm">
             <div class="flex justify-between">
-              <span>Subtotal</span>
+              <span class="text-base text-foreground">Subtotal</span>
               <span id="subtotal-amount">$0.00</span>
             </div>
+            <div id="discounts-applied-container" class="hidden mt-2">
+              <div class="text-sm text-muted-foreground">Discounts Applied</div>
+              <ul
+                id="discounts-applied-list"
+                class="mt-1 space-y-1 text-xs text-muted-foreground"
+              ></ul>
+            </div>
             <div class="flex justify-between">
-              <span>Shipping</span>
-              <span id="shipping-amount">$0.00</span>
+              <span class="text-base text-foreground">Total Discount</span>
+              <span id="discount-amount" class="text-green-600">—</span>
             </div>
             <div class="flex justify-between font-bold text-base mt-2">
               <span>Total</span>
@@ -177,7 +179,7 @@
           <button
             id="place-order-btn"
             type="button"
-            class="w-full py-3 mt-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-500 text-white font-semibold text-base hover:from-blue-700 hover:to-indigo-600 transition-all shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            class="w-full py-3 mt-4 rounded-xl bg-neutral-900 cursor-pointer text-white font-semibold text-base hover:bg-neutral-700 transition-all shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
             Place Order
           </button>

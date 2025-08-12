@@ -1,6 +1,7 @@
 // you can modify the code below to suit your needs
 const { EMPTY_RESULT_ERROR, UNIQUE_VIOLATION_ERROR } = require("../errors");
 const cartsModel = require("../models/carts");
+const { ensureCart } = require("../utils/cartUtils");
 
 module.exports.createCartItems = function (req, res) {
   const memberId = req.user.memberId;
