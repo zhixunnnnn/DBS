@@ -1,4 +1,54 @@
-table {
-    margin: 0 auto;
+/* Layout */
+section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
 }
 
+/* Table styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+thead th {
+  background: #f2f2f2;
+  font-weight: 600;
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+tbody td {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid #f0f0f0;
+  word-break: break-word;
+}
+
+tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+/* Image sizing */
+td img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+}
+
+/* Buttons */
+button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f7f7f7;
+}

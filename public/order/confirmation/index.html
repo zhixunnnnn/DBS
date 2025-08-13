@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Confirmation</title>
+    <link href="/main.css" rel="stylesheet" />
+    <link href="/index.css" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="../../auth.js" defer></script>
+    <script src="../../header.js" defer></script>
+    <style>
+      main {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        max-width: 560px;
+        width: 100%;
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        text-align: center;
+      }
+      .title {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 8px 0 6px;
+      }
+      .subtitle {
+        color: #6b7280;
+        margin-bottom: 20px;
+      }
+      .btn {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        border: 1px solid #111;
+        background: #111;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .btn:hover {
+        background: #2b2b2b;
+      }
+      .muted {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6b7280;
+      }
+      .icon {
+        width: 40px;
+        height: 40px;
+        color: #16a34a;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-container"></div>
+    <main>
+      <div class="card">
+        <i data-lucide="check-circle" class="icon"></i>
+        <div class="title">Order placed successfully</div>
+        <div class="subtitle">
+          Thank you for your purchase. A confirmation has been recorded.
+        </div>
+        <a href="/home.html" class="btn">Back to Home</a>
+        <div class="muted">
+          You can continue shopping or view your orders from your account.
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        try {
+          lucide.createIcons();
+        } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

@@ -54,3 +54,35 @@ module.exports.loadActiveCartThresholds = async function (now = new Date()) {
     throw error;
   }
 };
+
+/**
+ * Loads cart lines with minimal product fields required for pricing/preview.
+ * Kept here to keep Prisma access for discount-related flows in one place.
+ * @param {number|string} cartId
+ * @returns {Promise<Array<{ productId:number, quantity:any, product:{ name:string, imageUrl:string, unitPrice:any, description:string, country:string } }>>}
+ */
+module.exports.loadCartLinesForPricing = async function (cartId) {
+  const id = Number(cartId);
+  if (!Number.isInteger(id)) throw new TypeError("Invalid cartId");
+  try {
+    return await prisma.cartItem.findMany({
+      where: { cartId: id },
+      select: {
+        productId: true,
+        quantity: true,
+        product: {
+          select: {
+            name: true,
+            imageUrl: true,
+            unitPrice: true,
+            description: true,
+            country: true,
+          },
+        },
+      },
+    });
+  } catch (error) {
+    handlePrismaError(error);
+    throw error;
+  }
+};

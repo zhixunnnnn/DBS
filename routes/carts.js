@@ -1,5 +1,6 @@
 const express = require("express");
 const cartController = require("../controllers/cartsController");
+const checkoutController = require("../controllers/checkoutController");
 const jwtMiddleware = require("../middleware/jwtMiddleware");
 
 const router = express.Router();
@@ -13,5 +14,6 @@ router.get("/summary", cartController.getCartSummary);
 router.post("/create", cartController.createCartItems);
 router.put("/update", cartController.updateCartItems);
 router.delete("/delete", cartController.deleteCartItems);
+router.post("/checkout", checkoutController.checkout);
 
 module.exports = router;

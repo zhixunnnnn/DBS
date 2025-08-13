@@ -25,26 +25,15 @@ async function bootstrap() {
     setLoading(placeBtn, true);
     try {
       await placeOrder();
-      showMessage("success", "Order placed successfully!");
-      window.location.assign("/order/confirmation");
+      showMessage("success", "Order placed successfully! Redirecting…");
+      // Brief success feedback, then redirect to a simple confirmation page or home
+      setTimeout(() => {
+        window.location.assign("/order/confirmation/index.html");
+      }, 1200);
     } catch (err) {
       showMessage("error", err.message || "Failed to place order.");
     } finally {
       setLoading(placeBtn, false);
-    }
-  });
-
-  // Optional: discount application via backend
-  const applyBtn = document.getElementById("apply-discount-btn");
-  applyBtn?.addEventListener("click", async () => {
-    // Example: call backend then refresh preview
-    try {
-      // await applyDiscount(code); // implement in service if needed
-      const data = await getPreview();
-      renderSummary(data.summary || {});
-      showMessage("success", "Discount applied");
-    } catch (err) {
-      showMessage("error", err.message || "Invalid or expired code.");
     }
   });
 }

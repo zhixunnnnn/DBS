@@ -74,10 +74,18 @@ model review {
 }
 
 model saleOrder {
-  id            Int             @id @default(autoincrement())
-  memberId      Int?            @map("member_id")
-  orderDatetime DateTime        @map("order_datetime") @db.Timestamp(6)
-  status        String?         @db.VarChar(10)
+  id            Int      @id @default(autoincrement())
+  memberId      Int?     @map("member_id")
+  orderDatetime DateTime @map("order_datetime") @db.Timestamp(6)
+  status        String?  @db.VarChar(10)
+
+  subtotal          Decimal @default(0) @db.Decimal
+  productDiscount   Decimal @default(0) @map("product_discount") @db.Decimal
+  cartDiscount      Decimal @default(0) @map("cart_discount") @db.Decimal
+  discountTotal     Decimal @default(0) @map("discount_total") @db.Decimal
+  total             Decimal @default(0) @db.Decimal
+  discountBreakdown Json?   @map("discount_breakdown")
+
   member        member?         @relation(fields: [memberId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sale_order_member")
   saleOrderItem saleOrderItem[]
 
@@ -85,12 +93,17 @@ model saleOrder {
 }
 
 model saleOrderItem {
-  id          Int       @id @default(autoincrement())
-  saleOrderId Int       @map("sale_order_id")
-  productId   Int       @map("product_id")
-  quantity    Decimal   @db.Decimal
-  product     product   @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sale_order_item_product")
-  saleOrder   saleOrder @relation(fields: [saleOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sale_order_item_sale_order")
+  id          Int     @id @default(autoincrement())
+  saleOrderId Int     @map("sale_order_id")
+  productId   Int     @map("product_id")
+  quantity    Decimal @db.Decimal
+
+  unitPriceAtOrder Decimal @default(0) @map("unit_price_at_order") @db.Decimal
+  lineSubtotal     Decimal @default(0) @map("line_subtotal") @db.Decimal
+  lineDiscount     Decimal @default(0) @map("line_discount") @db.Decimal
+
+  product   product   @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sale_order_item_product")
+  saleOrder saleOrder @relation(fields: [saleOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_sale_order_item_sale_order")
 
   @@map("sale_order_item")
 }
