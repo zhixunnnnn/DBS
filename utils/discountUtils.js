@@ -66,7 +66,6 @@ function applyProductTiers(items, tierIndex) {
       });
     }
   }
-
   return { subtotal, productDiscount, breakdownLines };
 }
 

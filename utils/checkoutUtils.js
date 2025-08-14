@@ -9,10 +9,9 @@ module.exports.callPlaceOrdersProc = async function callPlaceOrdersProc(
   memberId
 ) {
   try {
-    await prisma.$executeRawUnsafe(
-      "CALL public.place_orders($1::int)",
-      Number(memberId)
-    );
+    await prisma.$executeRaw`CALL public.place_orders(${Number(
+      memberId
+    )}::int)`;
   } catch (err) {
     // Log raw message for diagnosis before normalization
     // eslint-disable-next-line no-console
@@ -38,6 +37,8 @@ module.exports.findRecentPackingOrder = async function findRecentPackingOrder(
         memberId: Number(memberId),
         status: "PACKING",
         orderDatetime: { gte: since },
+        // Ensure the order actually has at least one item
+        saleOrderItem: { some: {} },
       },
       orderBy: { id: "desc" },
       select: { id: true },
@@ -47,6 +48,52 @@ module.exports.findRecentPackingOrder = async function findRecentPackingOrder(
     throw err;
   }
 };
+
+/**
+ * Returns the latest order id for a member, or null if none.
+ * @param {number|string} memberId
+ */
+module.exports.getLatestOrderIdForMember =
+  async function getLatestOrderIdForMember(memberId) {
+    try {
+      const row = await prisma.saleOrder.findFirst({
+        where: { memberId: Number(memberId) },
+        orderBy: { id: "desc" },
+        select: { id: true },
+      });
+      return row?.id ?? null;
+    } catch (err) {
+      handlePrismaError(err, "checkoutUtils.getLatestOrderIdForMember");
+      throw err;
+    }
+  };
+
+/**
+ * Finds a PACKING order created after the provided timestamp and greater than minId.
+ * Guarantees at least one item exists.
+ * @param {number|string} memberId
+ * @param {Date} startedAt
+ * @param {number|null} minId
+ */
+module.exports.findNewPackingOrderSince =
+  async function findNewPackingOrderSince(memberId, startedAt, minId) {
+    try {
+      return await prisma.saleOrder.findFirst({
+        where: {
+          memberId: Number(memberId),
+          status: "PACKING",
+          orderDatetime: { gte: startedAt },
+          id: minId ? { gt: Number(minId) } : undefined,
+          saleOrderItem: { some: {} },
+        },
+        orderBy: { id: "desc" },
+        select: { id: true },
+      });
+    } catch (err) {
+      handlePrismaError(err, "checkoutUtils.findNewPackingOrderSince");
+      throw err;
+    }
+  };
 
 /**
  * Returns items for a given sale order (id, productId, quantity).

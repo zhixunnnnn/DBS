@@ -10,6 +10,8 @@ const {
 const {
   callPlaceOrdersProc,
   findRecentPackingOrder,
+  getLatestOrderIdForMember,
+  findNewPackingOrderSince,
   getOrderItems,
 } = require("../utils/checkoutUtils");
 const { handlePrismaError } = require("../utils/errors");
@@ -103,11 +105,17 @@ async function placeOrder(memberId) {
       loadActiveProductTiers(),
       loadActiveCartThresholds(),
     ]);
-    const pricing = calculatePricing(itemsForCalc, tiers, thresholds);
+    const prePricing = calculatePricing(itemsForCalc, tiers, thresholds);
+
+    // Snapshot state to detect new order precisely
+    const startedAt = new Date();
+    const lastId = await getLatestOrderIdForMember(memberId);
 
     await callPlaceOrdersProc(memberId);
 
-    const order = await findRecentPackingOrder(memberId, 2);
+    // Only consider orders created after we started and with id > lastId
+    const order =
+      (await findNewPackingOrderSince(memberId, startedAt, lastId)) || null;
     if (!order) {
       return {
         message:
@@ -119,6 +127,15 @@ async function placeOrder(memberId) {
     const unitMap = new Map(
       lines.map((l) => [l.productId, l.product.unitPrice])
     );
+
+    if (!orderItems || orderItems.length === 0) {
+      // Safety: if an empty order somehow exists, cleanup and bail
+      await prisma.saleOrder.delete({ where: { id: Number(order.id) } });
+      return {
+        message:
+          "No items had sufficient stock. No order created; cart unchanged.",
+      };
+    }
 
     const itemSnapshots = orderItems.map((oi) => {
       const unit = unitMap.get(oi.productId) ?? "0";
@@ -140,7 +157,19 @@ async function placeOrder(memberId) {
       };
     });
 
-    const breakdownJson = pricing.breakdown.map((b) => ({
+    // Recompute pricing based on the actual items accepted into the order
+    const eligibleItemsForCalc = orderItems.map((oi) => ({
+      productId: oi.productId,
+      unitPrice: unitMap.get(oi.productId) ?? "0",
+      quantity: oi.quantity,
+    }));
+    const orderPricing = calculatePricing(
+      eligibleItemsForCalc,
+      tiers,
+      thresholds
+    );
+
+    const breakdownJson = orderPricing.breakdown.map((b) => ({
       key: b.key,
       label: b.label,
       amount: b.amount.toFixed(2),
@@ -149,7 +178,7 @@ async function placeOrder(memberId) {
 
     await persistPricingSnapshot(
       order.id,
-      pricing,
+      orderPricing,
       itemSnapshots,
       breakdownJson
     );
@@ -158,11 +187,11 @@ async function placeOrder(memberId) {
       saleOrderId: order.id,
       message: "Order placed. Pricing snapshot saved.",
       summary: {
-        subtotal: pricing.subtotal.toFixed(2),
-        productDiscount: pricing.productDiscount.toFixed(2),
-        cartDiscount: pricing.cartDiscount.toFixed(2),
-        discountTotal: pricing.discountTotal.toFixed(2),
-        total: pricing.total.toFixed(2),
+        subtotal: orderPricing.subtotal.toFixed(2),
+        productDiscount: orderPricing.productDiscount.toFixed(2),
+        cartDiscount: orderPricing.cartDiscount.toFixed(2),
+        discountTotal: orderPricing.discountTotal.toFixed(2),
+        total: orderPricing.total.toFixed(2),
       },
     };
   } catch (err) {

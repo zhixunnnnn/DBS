@@ -104,9 +104,26 @@ module.exports.checkout = function (req, res) {
   const memberId = req.user.memberId;
   return checkoutModel
     .placeOrder(memberId)
-    .then((result) => res.status(200).json({ success: true, ...result }))
+    .then((result) => {
+      // No order was created (no eligible items)
+      if (!result || !result.saleOrderId) {
+        return res.status(409).json({
+          success: false,
+          code: "NO_ELIGIBLE_ITEMS",
+          message:
+            result?.message ||
+            "No items had sufficient stock. No order created; cart unchanged.",
+        });
+      }
+
+      // Order created
+      return res.status(201).json({ success: true, ...result });
+    })
     .catch((error) => {
       console.error(error);
-      return res.status(500).json({ success: false, message: error.message });
+      const status = Number.isInteger(error.status) ? error.status : 500;
+      return res
+        .status(status)
+        .json({ success: false, message: error.message });
     });
 };
