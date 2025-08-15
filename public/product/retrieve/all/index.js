@@ -45,28 +45,15 @@ window.addEventListener("DOMContentLoaded", function () {
         const addToCartButton = document.createElement("button");
         addToCartButton.textContent = "Add to Cart";
         addToCartButton.addEventListener("click", function () {
-          fetch("/carts/create", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              productId: product.id,
-              quantity: 1,
-            }),
-          })
-            .then(function (response) {
-              if (!response.ok) throw new Error("Failed to add to cart");
-              return response.json();
-            })
-            .then(function (body) {
-              alert("Product added to cart!");
-            })
-            .catch(function (error) {
-              alert("Error: " + error.message);
-              console.error(error);
-            });
+          try {
+            // Store for backward compatibility (in case the target page reads from localStorage)
+            localStorage.setItem("cartProductId", String(product.id));
+          } catch (_) {}
+          const params = new URLSearchParams({
+            productId: String(product.id),
+            quantity: "1",
+          });
+          window.location.href = `/cart/create/?${params.toString()}`;
         });
         addToCartCell.appendChild(addToCartButton);
         row.appendChild(nameCell);

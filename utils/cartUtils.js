@@ -118,11 +118,14 @@ function calculateNewQuantity(parsedQuantity, existingCartItem) {
   if (typeof parsedQuantity !== "number" || parsedQuantity <= 0) {
     throw new Error("Invalid parsedQuantity for calculateNewQuantity");
   }
-  let newQuantity = parsedQuantity;
-  if (existingCartItem && typeof existingCartItem.quantity === "number") {
-    newQuantity += existingCartItem.quantity;
+  let existingQuantity = 0;
+  if (existingCartItem && existingCartItem.quantity != null) {
+    const coerced = Number(existingCartItem.quantity);
+    if (!Number.isNaN(coerced)) {
+      existingQuantity = coerced;
+    }
   }
-  return newQuantity;
+  return parsedQuantity + existingQuantity;
 }
 
 /**
